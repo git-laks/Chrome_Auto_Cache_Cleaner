@@ -56,16 +56,22 @@ function saveOptions() {
 // options.js
 function renderSites() {
   chrome.storage.sync.get({trustedSites: []}, (data) => {
-    const list = document.getElementById('siteList');
-    list.innerHTML = '';
+    const tbody = document.getElementById('siteList');
+    tbody.innerHTML = '';
     data.trustedSites.forEach((site, idx) => {
-      const li = document.createElement('li');
-      li.textContent = site;
-      const btn = document.createElement('button');
-      btn.textContent = 'Remove';
-      btn.onclick = () => removeSite(idx);
-      li.appendChild(btn);
-      list.appendChild(li);
+      const tr = document.createElement('tr');
+      const tdSite = document.createElement('td');
+      tdSite.textContent = site;
+      const tdBtn = document.createElement('td');
+  const btn = document.createElement('button');
+  btn.textContent = 'Remove';
+  btn.className = 'removeSiteBtn';
+  btn.style.marginLeft = '0.5em';
+  btn.onclick = () => removeSite(idx);
+      tdBtn.appendChild(btn);
+      tr.appendChild(tdSite);
+      tr.appendChild(tdBtn);
+      tbody.appendChild(tr);
     });
   });
 }

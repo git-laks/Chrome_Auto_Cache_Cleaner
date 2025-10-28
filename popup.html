@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Auto Cache Cleaner</title>
+  <style>
+    .gear-btn {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      z-index: 10;
+    }
+    .gear-btn img {
+      width: 26px;
+      height: 26px;
+      filter: grayscale(0.2) brightness(0.9);
+      opacity: 0.85;
+      transition: opacity 0.2s;
+    }
+    .gear-btn:hover img {
+      opacity: 1;
+    }
+    html {
+      color-scheme: light dark;
+    }
+    body {
+      min-width: 320px;
+      font-family: system-ui, sans-serif;
+      background: var(--background, #fff);
+      color: var(--foreground, #222);
+      margin: 0;
+      padding: 1.5em 1em 1em 1em;
+      text-align: center;
+      transition: background 0.2s, color 0.2s;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        --background: #181a1b;
+        --foreground: #eee;
+      }
+      img.logo {
+        background: #222;
+        box-shadow: 0 1px 6px 0 rgba(0,0,0,0.18);
+      }
+    }
+    img.logo {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 0.5em;
+      border-radius: 12px;
+      box-shadow: 0 1px 6px 0 rgba(0,0,0,0.08);
+      background: #fff;
+    }
+    h2 {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    a {
+      display: inline-block;
+      margin-top: 1.2em;
+      color: #0078d4;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <button class="gear-btn" id="gearBtn" title="Options" type="button">
+    <img src="gear_icon.png" alt="Options">
+  </button>
+  <img src="logo_icon.png" alt="Auto Cache Cleaner Logo" class="logo">
+  <h2>Auto Cache Cleaner</h2>
+  <p style="margin-bottom:0.7em;">Automatically clear cache, cookies, and more on Chrome startup.<br>Trusted sites are preserved.</p>
+  <button id="cleanNowBtn" style="margin-top:1.2em;padding:0.5em 1.5em;font-size:1em;border-radius:6px;border:none;background:#0078d4;color:#fff;cursor:pointer;transition:background 0.2s;">Clean Now</button>
+  <div id="cleanStatus" style="margin-top:0.7em;font-size:0.97em;"></div>
+  <a href="options.html" target="_blank">Manage Auto Cache Cleaner Options</a>
+  <script src="popup.js"></script>
+</body>
+</html>

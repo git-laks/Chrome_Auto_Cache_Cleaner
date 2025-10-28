@@ -3,6 +3,9 @@
   "name": "Auto Cache Cleaner",
   "version": "1.0",
   "description": "Clears cache when all Chrome windows are closed, except for trusted sites.",
+  "icons": {
+    "128": "logo_icon.png"
+  },
   "permissions": [
     "browsingData",
     "storage",

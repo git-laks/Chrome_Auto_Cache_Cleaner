@@ -1,3 +1,84 @@
+// Handle on-demand cleaning from popup
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.action === 'cleanNow') {
+    performCacheClean().then(() => {
+      sendResponse({success: true});
+    }).catch(() => {
+      sendResponse({success: false});
+    });
+    return true; // keep the message channel open for async
+  }
+});
+
+// Utility: pattern matching for trusted sites (moved to top-level for reuse)
+function matchesTrustedPattern(origin, pattern) {
+  let regexStr = pattern.trim();
+  // If pattern does not start with protocol, prepend protocol regex
+  if (!/^https?:\/\//.test(regexStr)) {
+    regexStr = '^https?:\/\/';
+    // Handle leading wildcard subdomain
+    if (pattern.startsWith('*.')) {
+      regexStr += '([^.]+\.)?'; // single backslash for JS regex
+      regexStr += pattern.slice(2);
+    } else {
+      regexStr += pattern;
+    }
+  } else {
+    regexStr = '^' + regexStr;
+  }
+  // Escape dots and replace remaining * with .*
+  regexStr = regexStr.replace(/\./g, '\.').replace(/\*/g, '.*');
+  regexStr += '$';
+  try {
+    const regex = new RegExp(regexStr);
+    return regex.test(origin);
+  } catch {
+    // fallback to substring match if regex fails
+    return origin.includes(pattern);
+  }
+}
+
+async function performCacheClean() {
+  return new Promise((resolve, reject) => {
+    chrome.storage.sync.get({trustedSites: [], clearOptions: getDefaultOptions()}, async (data) => {
+      const trustedSites = data.trustedSites || [];
+      const opts = data.clearOptions || getDefaultOptions();
+      if (!trustedSites || trustedSites.length === 0) {
+        const globalTypes = getTypesToClear(opts, true);
+        if (Object.keys(globalTypes).length > 0) {
+          chrome.browsingData.remove({}, globalTypes, resolve);
+        } else {
+          resolve();
+        }
+        return;
+      }
+      const allOrigins = await getAllOrigins();
+      const historyOrigins = await getOriginsFromHistory();
+      const allPossibleOrigins = Array.from(new Set([...allOrigins, ...historyOrigins]));
+      const originsToClear = allPossibleOrigins.filter(origin =>
+        !trustedSites.some(site => matchesTrustedPattern(origin, site))
+      );
+      const filterableTypes = getTypesToClear(opts, false, true);
+      const globalTypes = getTypesToClear(opts, false, false);
+      let pending = 0;
+      let finished = false;
+      function done() { if (!finished) { finished = true; resolve(); } }
+      if (Object.keys(filterableTypes).length > 0 && originsToClear.length > 0) {
+        pending++;
+        chrome.browsingData.remove({origins: originsToClear}, filterableTypes, () => {
+          if (--pending === 0) done();
+        });
+      }
+      if (Object.keys(globalTypes).length > 0) {
+        pending++;
+        chrome.browsingData.remove({}, globalTypes, () => {
+          if (--pending === 0) done();
+        });
+      }
+      if (pending === 0) done();
+    });
+  });
+}
 // background.js
 // background.js
 // On all windows closed, clear browsing data for all sites except trusted ones
@@ -44,33 +125,7 @@ chrome.runtime.onStartup.addListener(() => {
     const originsToClear = allPossibleOrigins.filter(origin =>
       !trustedSites.some(site => matchesTrustedPattern(origin, site))
     );
-    function matchesTrustedPattern(origin, pattern) {
-      let regexStr = pattern.trim();
-      // If pattern does not start with protocol, prepend protocol regex
-      if (!/^https?:\/\//.test(regexStr)) {
-        regexStr = '^https?:\/\/';
-        // Handle leading wildcard subdomain
-        if (pattern.startsWith('*.')) {
-          regexStr += '([^.]+\.)?'; // single backslash for JS regex
-          regexStr += pattern.slice(2);
-        } else {
-          regexStr += pattern;
-        }
-      } else {
-        regexStr = '^' + regexStr;
-      }
-      // Escape dots and replace remaining * with .*
-      regexStr = regexStr.replace(/\./g, '\.').replace(/\*/g, '.*');
-      regexStr += '$';
-  // console.log(`[Auto Cache Cleaner] Regex for pattern '${pattern}' and origin '${origin}': ${regexStr}`);
-      try {
-        const regex = new RegExp(regexStr);
-        return regex.test(origin);
-      } catch {
-        // fallback to substring match if regex fails
-        return origin.includes(pattern);
-      }
-    }
+    
   // console.log('[Auto Cache Cleaner] Origins to clear:', originsToClear);
 
     // Data types that support origin filtering

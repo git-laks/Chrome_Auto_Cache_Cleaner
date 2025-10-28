@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Auto Cache Cleaner - Options</title>
+  <style>
+    #addSite, .removeSiteBtn, #saveOptions {
+      margin-top: 0.2em;
+      padding: 0.7em 1.5em;
+      font-size: 1em;
+      border-radius: 6px;
+      border: none;
+      background: #0078d4;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+      min-height: 2.4em;
+    }
+    #addSite:hover, .removeSiteBtn:hover {
+      background: #005fa3;
+    }
+    html {
+      color-scheme: light dark;
+    }
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--background, #fff);
+      color: var(--foreground, #222);
+      margin: 0;
+      padding: 0 0 2em 0;
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        --background: #181a1b;
+        --foreground: #eee;
+      }
+      table, th, td {
+        border-color: #444;
+      }
+    }
+    .container {
+      max-width: 700px;
+      margin: 2em auto 0 auto;
+      padding: 2em 2em 1em 2em;
+      background: var(--background, #fff);
+      border-radius: 12px;
+      box-shadow: 0 2px 16px 0 rgba(0,0,0,0.08);
+    }
+    h1, h2 {
+      margin-top: 0;
+    }
+    #clearOptions {
+      margin-top: 1.5em;
+    }
+    table {
+      margin-left: auto;
+      margin-right: 0;
+      border-collapse: collapse;
+      min-width: 420px;
+      background: inherit;
+      border: 2.5px solid #888;
+      border-radius: 8px;
+      box-shadow: 0 1px 6px 0 rgba(0,0,0,0.04);
+    }
+    th, td {
+      padding: 0.5em 1em;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background: none;
+      font-weight: 600;
+    }
+    ul {
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+    }
+    #saveOptions {
+      margin-top: 1em;
+      padding: 0.5em 1.5em;
+      font-size: 1em;
+      border-radius: 6px;
+      border: none;
+      background: #0078d4;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #addSite:hover, .removeSiteBtn:hover, #saveOptions:hover {
+      background: #005fa3;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 1em 0.5em;
+      }
+      table {
+        min-width: 0;
+        font-size: 0.95em;
+      }
+      th, td {
+        padding: 0.4em 0.5em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Trusted Sites</h1>
+  <input type="text" id="siteInput" placeholder="Enter site (e.g. *.example.com)" style="width:340px;height:2.2em;font-size:1.1em;">
+  <button id="addSite">Add</button>
+  <div style="height:1em;"></div>
+  <table id="siteListTable" style="margin-bottom:1em;min-width:320px;margin-left:0;">
+      <thead>
+        <tr><th style="text-align:left;">Trusted Site</th><th></th></tr>
+      </thead>
+      <tbody id="siteList"></tbody>
+  <!-- Remove buttons will have class removeSiteBtn for consistent styling -->
+    </table>
+  <div style="height:2em;"></div>
+  <h1>Data Types to Clear</h1>
+    <div style="margin-bottom:1.5em;">
+      <p><b>Configure how Auto Cache Cleaner protects your privacy and browsing experience.</b></p>
+      <p>Choose which types of data to clear on Chrome startup, and specify trusted sites whose data should always be preserved.</p>
+    </div>
+    <form id="clearOptions">
+      <div style="margin-bottom:1em;font-size:0.97em;">
+        <b>What does each option do?</b><br>
+        <ul>
+          <li><b>Cache</b>: Removes stored web resources (images, scripts, etc). <i>May slow down site loading after clearing.</i></li>
+          <li><b>Cookies</b>: Removes login/session and preference data. <i>May log you out of sites and reset preferences.</i></li>
+          <li><b>Local Storage</b>: Removes site-specific saved data. <i>May reset site settings or offline data.</i></li>
+          <li><b>IndexedDB</b>: Removes advanced site data (e.g., offline apps, large storage). <i>May break offline features or reset app data.</i></li>
+          <li><b>History</b>: Deletes your browsing history. <i>May affect autocomplete and visited link coloring.</i></li>
+          <li><b>Service Workers</b>: Removes background scripts for sites. <i>May break offline or push notification features.</i></li>
+          <li><b>File Systems</b>: Removes files saved by sites. <i>May break advanced web apps or file storage features.</i></li>
+          <li><b>WebSQL</b>: Removes legacy site databases. <i>Rarely used, but may break old web apps.</i></li>
+        </ul>
+        <b>Scope:</b> <i>"Non-trusted only"</i> means only data for non-trusted sites is cleared (when possible). <i>"Global"</i> means data is cleared for all sites.<br>
+        <b>Warning:</b> Clearing some data types globally may log you out of sites, reset settings, or break offline features (even for trusted sites).
+      </div>
+  <table style="margin-left:0;">
+      <thead>
+        <tr>
+          <th style="text-align:left;">Data Type</th>
+          <th>Clear?</th>
+          <th>Scope</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Cache</td>
+          <td><input type="checkbox" name="cache" checked></td>
+          <td>
+            <label><input type="radio" name="cache_scope" value="nontrusted" checked>Non-trusted only</label>
+            <label><input type="radio" name="cache_scope" value="global">Global</label>
+          </td>
+        </tr>
+        <tr>
+          <td>Cookies</td>
+          <td><input type="checkbox" name="cookies" checked></td>
+          <td>
+            <label><input type="radio" name="cookies_scope" value="nontrusted" checked>Non-trusted only</label>
+            <label><input type="radio" name="cookies_scope" value="global">Global</label>
+          </td>
+        </tr>
+        <tr>
+          <td>Local Storage</td>
+          <td><input type="checkbox" name="localStorage" checked></td>
+          <td>
+            <label><input type="radio" name="localStorage_scope" value="nontrusted" checked>Non-trusted only</label>
+            <label><input type="radio" name="localStorage_scope" value="global">Global</label>
+          </td>
+        </tr>
+        <tr>
+          <td>IndexedDB</td>
+          <td><input type="checkbox" name="indexedDB" checked></td>
+          <td>
+            <label><input type="radio" name="indexedDB_scope" value="nontrusted" checked>Non-trusted only</label>
+            <label><input type="radio" name="indexedDB_scope" value="global">Global</label>
+          </td>
+        </tr>
+        <tr>
+          <td>History</td>
+          <td><input type="checkbox" name="history" checked></td>
+          <td>
+            <label><input type="radio" name="history_scope" value="global" checked>Global</label>
+          </td>
+        </tr>
+        <tr>
+          <td>Service Workers</td>
+          <td><input type="checkbox" name="serviceWorkers" checked></td>
+          <td>
+            <label><input type="radio" name="serviceWorkers_scope" value="global" checked>Global</label>
+          </td>
+        </tr>
+        <tr>
+          <td>File Systems</td>
+          <td><input type="checkbox" name="fileSystems" checked></td>
+          <td>
+            <label><input type="radio" name="fileSystems_scope" value="global" checked>Global</label>
+          </td>
+        </tr>
+        <tr>
+          <td>WebSQL</td>
+          <td><input type="checkbox" name="webSQL" checked></td>
+          <td>
+            <label><input type="radio" name="webSQL_scope" value="global" checked>Global</label>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+      <button type="button" id="saveOptions">Save Options</button>
+    </form>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>
