@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Cache Cleaner",
+  "version": "1.0",
+  "description": "Clears cache when all Chrome windows are closed, except for trusted sites.",
+  "permissions": [
+    "browsingData",
+    "storage",
+    "windows",
+    "tabs",
+    "history"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
